@@ -1,0 +1,322 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Telco Customer Churn Prediction</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 16px;
+            font-family: Arial, sans-serif;
+            background: #f3f6fb;
+            color: #1f2937;
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            margin-bottom: 8px;
+            color: #173b70;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 28px;
+        }
+
+        h2 {
+            font-size: 18px;
+            color: #24528a;
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 9px;
+            margin-top: 28px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 17px 22px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            margin-top: 7px;
+            padding: 11px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            background: white;
+            font-size: 14px;
+        }
+
+        input:focus,
+        select:focus {
+            outline: 2px solid #bfdbfe;
+            border-color: #3976c6;
+        }
+
+        button {
+            margin-top: 28px;
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            background: #245aa5;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #19477f;
+        }
+
+        .result {
+            margin-top: 22px;
+            padding: 17px;
+            border-radius: 8px;
+            background: #eaf4ff;
+            border: 1px solid #bfdbfe;
+            line-height: 1.8;
+        }
+
+        .result strong {
+            color: #173b70;
+        }
+
+        .error {
+            margin-top: 22px;
+            padding: 17px;
+            border-radius: 8px;
+            background: #fff0f0;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+        }
+
+        @media (max-width: 650px) {
+            .container {
+                padding: 20px;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+<main class="container">
+
+    <h1>Telco Customer Churn Prediction</h1>
+
+    <p class="subtitle">
+        Enter customer details to predict the likelihood
+        of customer churn using Machine Learning.
+    </p>
+
+    <form action="{{ url_for('predict') }}" method="POST">
+
+        <!-- Customer Information -->
+
+        <h2>Customer Information</h2>
+
+        <div class="grid">
+
+            <label>
+                Senior Citizen
+                <select name="SeniorCitizen" required>
+                    <option value="0">No (0)</option>
+                    <option value="1">Yes (1)</option>
+                </select>
+            </label>
+
+            <label>
+                Tenure (Months)
+                <input
+                    type="number"
+                    name="tenure"
+                    min="0"
+                    max="72"
+                    value="12"
+                    required>
+            </label>
+
+            <label>
+                Monthly Charges
+                <input
+                    type="number"
+                    name="MonthlyCharges"
+                    min="0"
+                    step="0.01"
+                    value="70.00"
+                    required>
+            </label>
+
+            <label>
+                Total Charges
+                <input
+                    type="number"
+                    name="TotalCharges"
+                    min="0"
+                    step="0.01"
+                    value="840.00"
+                    required>
+            </label>
+
+        </div>
+
+
+        <!-- Demographics and Services -->
+
+        <h2>Demographics and Services</h2>
+
+        <div class="grid">
+
+            {% for field in [
+                'gender',
+                'Partner',
+                'Dependents',
+                'PhoneService',
+                'MultipleLines',
+                'InternetService',
+                'OnlineSecurity',
+                'OnlineBackup',
+                'DeviceProtection',
+                'TechSupport',
+                'StreamingTV',
+                'StreamingMovies'
+            ] %}
+
+            <label>
+                {{ field }}
+
+                <select name="{{ field }}" required>
+
+                    {% for option in options[field] %}
+
+                    <option value="{{ option }}">
+                        {{ option }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </label>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- Contract and Billing -->
+
+        <h2>Contract and Billing</h2>
+
+        <div class="grid">
+
+            {% for field in [
+                'Contract',
+                'PaperlessBilling',
+                'PaymentMethod'
+            ] %}
+
+            <label>
+                {{ field }}
+
+                <select name="{{ field }}" required>
+
+                    {% for option in options[field] %}
+
+                    <option value="{{ option }}">
+                        {{ option }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </label>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- Submit Button -->
+
+        <button type="submit">
+            Predict Customer Churn
+        </button>
+
+    </form>
+
+
+    <!-- Prediction Result -->
+
+    {% if result %}
+
+    <div class="result">
+
+        <h2>Prediction Result</h2>
+
+        <strong>Prediction:</strong>
+        {{ result }}
+
+        <br>
+
+        <strong>Churn Probability:</strong>
+        {{ probability }}%
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- Error Message -->
+
+    {% if error %}
+
+    <div class="error">
+
+        <strong>Error:</strong>
+        {{ error }}
+
+    </div>
+
+    {% endif %}
+
+</main>
+
+</body>
+</html>
